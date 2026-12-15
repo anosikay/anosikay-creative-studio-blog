@@ -1,0 +1,18 @@
+<%- include('../partials/head') %>
+<body class="studio-body">
+  <%- include('../partials/studioNav') %>
+
+  <main class="container not-found-page">
+    <img
+      src="/images/404.png"
+      alt="404"
+      class="not-found-graphic"
+    />
+    <h1 class="not-found-heading">That studio page doesn't exist.</h1>
+    <p class="not-found-copy">
+      The post or studio view you requested couldn't be found. Head back to your dashboard to keep creating.
+    </p>
+    <a href="<%= studioPath %>/blogs" class="btn-dark-pill">Back to Studio Blogs</a>
+  </main>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<%- include('../partials/head') %>
+<body class="studio-body">
+  <%- include('../partials/studioNav') %>
+
+  <main class="container studio-main editor-page">
+    <div class="editor-top-bar">
+      <a href="<%= studioPath %>/blogs" class="back-to-blogs-link">Back to Blogs</a>
+      <div class="editor-heading-center">
+        <h1><%= mode === 'edit' ? 'Edit Post' : 'Create New Post' %></h1>
+        <p>write, edit, and publish</p>
+      </div>
+      <div class="editor-top-spacer" aria-hidden="true"></div>
+    </div>
+
+    <% if (errorMessage) { %>
+      <div class="alert-banner alert-error" role="alert">
+        <%= errorMessage %>
+      </div>
+    <% } %>
+
+    <form
+      id="postEditorForm"
+      class="editor-three-col"
+      method="POST"
+      action="<%= mode === 'edit' ? `${studioPath}/posts/${post.id}/edit` : `${studioPath}/posts` %>"
+      enctype="multipart/form-data"
+    >
+      <!-- Left Column: Cover Image -->
+      <aside class="cover-sidebar-card">
+        <h2>Cover Image</h2>
+
+        <div class="cover-preview-box" id="coverPreviewBox">
+          <% if (post && post.cover_image_url) { %>
+            <img id="coverPreviewImg" src="<%= post.cover_image_url %>" alt="Cover preview" />
+          <% } else { %>
+            <img id="coverPreviewImg" src="" alt="Cover preview" hidden />
+            <div id="coverPreviewPlaceholder" class="cover-preview-placeholder"></div>
+          <% } %>
+        </div>
+
+        <div class="stock-search-block">
+          <label for="stockPhotoSearch" class="stock-search-label">Search Stock Photo</label>
+          <div class="stock-search-input-wrap">
+            <span class="stock-search-icon" aria-hidden="true">&#128269;</span>
+            <input
+              type="text"
+              id="stockPhotoSearch"
+              placeholder="Enter title..."
+              autocomplete="off"
+            />
+          </div>
+          <p id="stockSearchStatus" class="stock-search-status" role="status"></p>
+        </div>
+
+        <div id="stockPhotoGrid" class="stock-photo-grid" aria-label="Stock photo results">
+          <button type="button" class="stock-thumb-btn" data-url="https://images.pexels.com/photos/1779487/pexels-photo-1779487.jpeg?auto=compress&cs=tinysrgb&w=1200" data-credit="Pexels">
+            <img src="https://images.pexels.com/photos/1779487/pexels-photo-1779487.jpeg?auto=compress&cs=tinysrgb&w=400" alt="Workspace desk" />
+          </button>
+          <button type="button" class="stock-thumb-btn" data-url="https://images.pexels.com/photos/1303081/pexels-photo-1303081.jpeg?auto=compress&cs=tinysrgb&w=1200" data-credit="Pexels">
+            <img src="https://images.pexels.com/photos/1303081/pexels-photo-1303081.jpeg?auto=compress&cs=tinysrgb&w=400" alt="Red ornament" />
+          </button>
+          <button type="button" class="stock-thumb-btn" data-url="https://images.pexels.com/photos/196644/pexels-photo-196644.jpeg?auto=compress&cs=tinysrgb&w=1200" data-credit="Pexels">
+            <img src="https://images.pexels.com/photos/196644/pexels-photo-196644.jpeg?auto=compress&cs=tinysrgb&w=400" alt="Architectural steps" />
+          </button>
+          <button type="button" class="stock-thumb-btn" data-url="https://images.pexels.com/photos/1181675/pexels-photo-1181675.jpeg?auto=compress&cs=tinysrgb&w=1200" data-credit="Pexels">
+            <img src="https://images.pexels.com/photos/1181675/pexels-photo-1181675.jpeg?auto=compress&cs=tinysrgb&w=400" alt="Glassware study" />
+          </button>
+          <button type="button" class="stock-thumb-btn" data-url="https://images.pexels.com/photos/2582937/pexels-photo-2582937.jpeg?auto=compress&cs=tinysrgb&w=1200" data-credit="Pexels">
+            <img src="https://images.pexels.com/photos/2582937/pexels-photo-2582937.jpeg?auto=compress&cs=tinysrgb&w=400" alt="Interior architecture" />
+          </button>
+          <button type="button" class="stock-thumb-btn" data-url="https://images.pexels.com/photos/373543/pexels-photo-373543.jpeg?auto=compress&cs=tinysrgb&w=1200" data-credit="Pexels">
+            <img src="https://images.pexels.com/photos/373543/pexels-photo-373543.jpeg?auto=compress&cs=tinysrgb&w=400" alt="Color study" />
+          </button>
+        </div>
+
+        <input
+          type="hidden"
+          name="selected_photo_url"
+          id="selectedPhotoUrl"
+          value="<%= post && post.cover_source === 'api' ? post.cover_image_url : '' %>"
+        />
+        <input
+          type="hidden"
+          name="selected_photo_credit"
+          id="selectedPhotoCredit"
+          value="<%= post && post.cover_credit ? post.cover_credit : '' %>"
+        />
+
+        <div class="upload-alt-block">
+          <p class="upload-alt-label">Upload Alternative</p>
+          <div class="upload-dropzone" id="coverDropzone">
+            <div class="upload-cloud-circle" aria-hidden="true">&#8679;</div>
+            <p class="upload-dropzone-title">Upload from Device</p>
+            <p class="upload-dropzone-hint">PNG, JPG or WEBP (max. 5MB)</p>
+            <input
+              type="file"
+              name="coverFile"
+              id="coverFileInput"
+              accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+              hidden
+            />
+            <button type="button" class="btn-browse-files" id="browseFilesBtn">Browse Files</button>
+            <p id="selectedFileName" class="selected-file-name"></p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Column: Post Fields & Rich Text Editor -->
+      <div class="editor-center-col">
+        <div class="editor-field-group">
+          <label for="postTitleInput" class="editor-label">Post Title</label>
+          <input
+            type="text"
+            id="postTitleInput"
+            name="title"
+            class="editor-pill-input"
+            placeholder="Enter title..."
+            value="<%= post ? post.title : '' %>"
+            required
+          />
+        </div>
+
+        <div class="editor-field-group">
+          <span class="editor-label">Categories</span>
+          <div class="category-pill-selector" role="radiogroup" aria-label="Categories">
+            <% const currentCatId = post ? Number(post.category_id) : (categories[0] ? Number(categories[0].id) : null); %>
+            <% categories.forEach(cat => { %>
+              <label class="cat-radio-pill <%= Number(cat.id) === currentCatId ? 'selected' : '' %>">
+                <input
+                  type="radio"
+                  name="category_id"
+                  value="<%= cat.id %>"
+                  <%= Number(cat.id) === currentCatId ? 'checked' : '' %>
+                  required
+                />
+                <span><%= cat.name %></span>
+              </label>
+            <% }) %>
+          </div>
+        </div>
+
+        <div class="editor-field-group">
+          <label for="postExcerptInput" class="editor-label">Excerpt / Short Snippet (Optional)</label>
+          <input
+            type="text"
+            id="postExcerptInput"
+            name="excerpt"
+            class="editor-pill-input"
+            placeholder="Enter title..."
+            value="<%= post && post.excerpt ? post.excerpt : '' %>"
+          />
+        </div>
+
+        <div class="editor-field-group">
+          <label for="richBodyEditor" class="editor-label">Body Content</label>
+
+          <div class="rich-editor-shell" id="richEditorShell">
+            <div id="editorInlinePopover" class="rt-inline-popover" hidden>
+              <div id="popoverLinkFields" class="rt-popover-section" hidden>
+                <label for="popoverLinkUrl">Link URL</label>
+                <input type="url" id="popoverLinkUrl" placeholder="https://example.com" />
+                <label for="popoverLinkText">Link Text (optional)</label>
+                <input type="text" id="popoverLinkText" placeholder="Read more" />
+              </div>
+
+              <div id="popoverImageFields" class="rt-popover-section" hidden>
+                <label for="popoverImageFile">Import from Device (PNG, JPG, WEBP)</label>
+                <input type="file" id="popoverImageFile" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" />
+                <label for="popoverImageUrl">Or Paste Image URL</label>
+                <input type="url" id="popoverImageUrl" placeholder="https://..." />
+                <label for="popoverImageAlt">Alt Text / Caption</label>
+                <input type="text" id="popoverImageAlt" placeholder="Describe the image..." />
+              </div>
+
+              <div id="popoverEmbedFields" class="rt-popover-section" hidden>
+                <label for="popoverEmbedUrl">Embed or Article URL</label>
+                <input type="url" id="popoverEmbedUrl" placeholder="https://..." />
+              </div>
+
+              <p id="popoverFeedback" class="rt-popover-feedback" role="status"></p>
+
+              <div class="rt-popover-actions">
+                <button type="button" id="popoverCancelBtn" class="rt-popover-cancel">Cancel</button>
+                <button type="button" id="popoverApplyBtn" class="rt-popover-apply">Insert</button>
+              </div>
+            </div>
+
+            <div class="rich-toolbar-row-1" role="toolbar" aria-label="Text formatting">
+              <button type="button" class="rt-btn" data-cmd="undo" title="Undo">&#8630;</button>
+              <button type="button" class="rt-btn" data-cmd="redo" title="Redo">&#8631;</button>
+              <select id="blockFormatSelect" class="rt-select" aria-label="Block style">
+                <option value="P">Paragraph</option>
+                <option value="H2">Heading 2</option>
+                <option value="H3">Heading 3</option>
+              </select>
+              <button type="button" class="rt-btn rt-bold active-format" data-cmd="bold" title="Bold">B</button>
+              <button type="button" class="rt-btn rt-italic" data-cmd="italic" title="Italic">I</button>
+              <button type="button" class="rt-btn rt-underline" data-cmd="underline" title="Underline">U</button>
+              <button type="button" class="rt-btn rt-strike" data-cmd="strikeThrough" title="Strikethrough">S</button>
+              <button type="button" class="rt-btn" data-cmd="foreColor" data-value="#111827" title="Text color">A</button>
+              <button type="button" class="rt-btn" data-cmd="hiliteColor" data-value="#bbf451" title="Highlight">A</button>
+              <button type="button" class="rt-btn" data-cmd="removeFormat" title="Clear formatting">&#9998;</button>
+            </div>
+
+            <div class="rich-toolbar-row-2" role="toolbar" aria-label="Alignment and lists">
+              <button type="button" class="rt-btn" data-cmd="justifyLeft" title="Align left">&#8801;</button>
+              <button type="button" class="rt-btn" data-cmd="justifyCenter" title="Align center">&#9776;</button>
+              <button type="button" class="rt-btn" data-cmd="justifyRight" title="Align right">&#8801;</button>
+              <button type="button" class="rt-btn" data-cmd="justifyFull" title="Justify">&#9776;</button>
+              <button type="button" class="rt-btn" data-cmd="insertUnorderedList" title="Bulleted list">&#8226;&#8801;</button>
+              <button type="button" class="rt-btn" data-cmd="insertOrderedList" title="Numbered list">1&#8801;</button>
+              <button type="button" class="rt-btn" data-cmd="indent" title="Increase indent">&#8677;</button>
+              <button type="button" class="rt-btn" data-cmd="outdent" title="Decrease indent">&#8676;</button>
+              <button type="button" class="rt-btn" id="insertQuoteBtn" title="Quote">&#10077;</button>
+              <button type="button" class="rt-btn" id="insertCodeBtn" title="Code">&lt;/&gt;</button>
+              <button type="button" class="rt-btn" id="insertLinkBtn" title="Insert link">Link</button>
+            </div>
+
+            <div class="rich-toolbar-row-3" role="toolbar" aria-label="Insert elements">
+              <button type="button" class="rt-insert-chip active-chip" id="insertImageBtn">&#128247; Image</button>
+              <button type="button" class="rt-insert-chip" id="insertTableBtn">&#9638; Table</button>
+              <button type="button" class="rt-insert-chip" id="insertDividerBtn">&#9135; Divider</button>
+              <button type="button" class="rt-insert-chip" id="insertEmbedBtn">&#9654; Embed</button>
+              <button type="button" class="rt-insert-chip" id="moreToolsBtn">More &#9662;</button>
+            </div>
+
+            <div
+              id="richBodyEditor"
+              class="rich-editor-canvas"
+              contenteditable="true"
+              data-placeholder="Start writing your story..."
+            ><% if (post && post.content) { %><%- post.content %><% } else { %><h2>The quiet side of the coast</h2><p><strong>Get there early,</strong> when the tide is out and the only tracks in the sand are your own.</p><figure class="inline-media-block" contenteditable="false"><img src="https://images.pexels.com/photos/457882/pexels-photo-457882.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Low tide along the coastal path" /><div class="inline-media-controls"><button type="button" class="inline-ctrl-btn" data-inline-action="replace">Replace</button><button type="button" class="inline-ctrl-btn" data-inline-action="alt">Alt text</button><button type="button" class="inline-ctrl-btn" data-inline-action="layout">Layout &#9662;</button><button type="button" class="inline-ctrl-delete" data-inline-action="remove" title="Remove image">&#128465;</button></div><figcaption class="inline-media-caption" contenteditable="true">Low tide along the coastal path.</figcaption></figure><p><br /></p><% } %></div>
+
+            <textarea name="content" id="hiddenContentInput" hidden><% if (post && post.content) { %><%= post.content %><% } %></textarea>
+
+            <div class="rich-editor-footer">
+              <span>&#8984; Keyboard shortcuts</span>
+              <span id="editorCharCounter">0 / 2,000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Publish Actions -->
+      <aside class="editor-actions-col">
+        <button type="submit" name="action_type" value="draft" class="btn-save-draft-lime">
+          Save as Draft
+        </button>
+        <button type="submit" name="action_type" value="publish" class="btn-publish-now-blue">
+          Publish Blog Now
+        </button>
+      </aside>
+    </form>
+  </main>
+
+  <script src="/js/editor.js"></script>
+  <%- include('../partials/footer') %>
+</body>
+</html>

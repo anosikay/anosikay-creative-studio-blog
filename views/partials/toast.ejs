@@ -1,0 +1,8 @@
+<% if (typeof toast !== 'undefined' && toast && toast.message) { %>
+  <div
+    class="alert-banner <%= toast.type === 'error' ? 'alert-error' : 'alert-info' %>"
+    role="status"
+  >
+    <%= toast.message %>
+  </div>
+<% } %>

@@ -1,0 +1,129 @@
+<%- include('../partials/head') %>
+<body class="studio-body">
+  <%- include('../partials/studioNav') %>
+
+  <main class="container studio-main">
+ <%- include('../partials/toast') %>
+
+    <section class="studio-detail-header">
+      <h1><%= post.title %></h1>
+      <div class="studio-detail-meta">
+        <span><%= post.formattedDate %></span>
+        <span class="meta-divider">|</span>
+        <span><%= post.category_name %></span>
+        <span class="meta-divider">|</span>
+        <span><%= post.reading_time %> min read</span>
+      </div>
+    </section>
+
+    <section class="studio-detail-grid">
+      <aside class="studio-next-read-col">
+        <h2>Next Read</h2>
+
+        <% if (nextReads.length === 0) { %>
+          <p class="muted-note">No other blogs yet.</p>
+        <% } else { %>
+          <% nextReads.slice(0, 1).forEach(next => { %>
+            <article class="studio-post-card">
+              <div class="studio-card-media">
+                <% if (next.cover_image_url) { %>
+                  <a href="<%= studioPath %>/posts/<%= next.id %>">
+                    <img src="<%= next.cover_image_url %>" alt="<%= next.title %>" />
+                  </a>
+                <% } %>
+                <% if (next.status === 'published') { %>
+                  <span class="status-badge status-published">Published</span>
+                <% } %>
+              </div>
+
+              <div class="studio-card-body">
+                <h3><a href="<%= studioPath %>/posts/<%= next.id %>"><%= next.title %></a></h3>
+                <p><%= next.displayExcerpt %></p>
+                <div class="card-bottom-meta">
+                  <span><%= next.reading_time %> mins read</span>
+                  <span><%= next.formattedDate %></span>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        <% } %>
+      </aside>
+
+      <article class="studio-article-col">
+        <% if (post.cover_image_url) { %>
+          <figure class="studio-cover-wrap">
+            <img src="<%= post.cover_image_url %>" alt="<%= post.title %>" />
+          </figure>
+        <% } %>
+
+        <div class="studio-article-content">
+          <%- post.content %>
+        </div>
+      </article>
+
+      <aside class="studio-actions-col">
+        <a href="<%= studioPath %>/posts/<%= post.id %>/edit" class="studio-action-btn btn-edit-lime">
+          Edit Blog
+        </a>
+
+        <button
+          type="button"
+          class="studio-action-btn btn-delete-coral"
+          id="openDeleteModalBtn"
+          data-post-id="<%= post.id %>"
+          data-post-title="<%= post.title %>"
+          data-delete-url="<%= studioPath %>/posts/<%= post.id %>/delete"
+        >
+          Delete Blog
+        </button>
+
+        <form action="<%= studioPath %>/posts/<%= post.id %>/status" method="POST" class="studio-status-form">
+          <% if (post.status === 'published') { %>
+            <button type="submit" class="studio-action-btn btn-unpublish-soft">
+              Unpublish Publish
+            </button>
+          <% } else { %>
+            <button type="submit" class="studio-action-btn btn-publish-blue">
+              Publish Blog
+            </button>
+          <% } %>
+        </form>
+      </aside>
+    </section>
+  </main>
+
+  <%- include('../partials/deleteModal') %>
+
+  <script>
+    (function () {
+      const openBtn = document.getElementById('openDeleteModalBtn');
+      const modal = document.getElementById('deletePostModal');
+      const cancelBtn = document.getElementById('cancelDeleteBtn');
+      const deleteForm = document.getElementById('deletePostForm');
+      const titleSpan = document.getElementById('deleteModalPostTitle');
+
+      if (openBtn && modal && deleteForm) {
+        openBtn.addEventListener('click', () => {
+          deleteForm.action = openBtn.dataset.deleteUrl;
+          if (titleSpan) titleSpan.textContent = openBtn.dataset.postTitle || '';
+          modal.hidden = false;
+        });
+      }
+
+      if (cancelBtn && modal) {
+        cancelBtn.addEventListener('click', () => {
+          modal.hidden = true;
+        });
+      }
+
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.hidden = true;
+        });
+      }
+    })();
+  </script>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

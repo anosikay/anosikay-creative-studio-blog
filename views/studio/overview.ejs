@@ -1,0 +1,96 @@
+<%- include('../partials/head') %>
+<body class="studio-body">
+  <%- include('../partials/studioNav') %>
+
+  <main class="container studio-main">
+<%- include('../partials/toast') %>
+
+    <section class="studio-greeting">
+      <h1>Good Morning, Kene Welcome to your Dashboard</h1>
+      <p class="greeting-date">
+        <%= new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) %>.
+      </p>
+    </section>
+
+    <section class="metrics-row" aria-label="Blog Metrics">
+      <div class="metric-card metric-total">
+        <span class="metric-label">Total Blogs Written</span>
+        <strong class="metric-value"><%= metrics.total_posts %></strong>
+      </div>
+
+      <div class="metric-card metric-published">
+        <span class="metric-label">Published Blogs</span>
+        <strong class="metric-value"><%= metrics.published_posts %></strong>
+      </div>
+
+      <div class="metric-card metric-unpublished">
+        <span class="metric-label">Unpublished Blogs</span>
+        <strong class="metric-value"><%= metrics.draft_posts %></strong>
+      </div>
+    </section>
+
+    <% if (metrics.total_posts === 0) { %>
+      <section class="studio-empty-state">
+        <img
+          src="/images/empty-state.svg"
+          alt="Studio journal empty state"
+          class="studio-empty-illustration"
+        />
+        <h2 class="studio-empty-title">Your studio journal is ready for its first story.</h2>
+        <p class="studio-empty-copy">
+          Start a draft, pick a cover photo, or publish your first finding across design, code, tech, finance, beauty, news, fashion, or entertainment.
+        </p>
+        <a href="<%= studioPath %>/posts/new" class="btn-dark-pill">Create First Post</a>
+      </section>
+    <% } else { %>
+      <section class="overview-content-grid">
+        <aside class="prompt-cta-card">
+          <img src="/images/logo-mark.png" alt="" class="prompt-card-mark" aria-hidden="true" />
+          <h2>Got Something Fun to write About?</h2>
+          <a href="<%= studioPath %>/posts/new" class="btn-lime-pill">Click Here to Start Writing</a>
+          <div class="prompt-card-shapes" aria-hidden="true">
+            <span class="shape-blue"></span>
+            <span class="shape-coral"></span>
+            <span class="shape-amber"></span>
+          </div>
+        </aside>
+
+        <div class="recent-blogs-panel">
+          <div class="panel-header-row">
+            <h2>Recently Written Blogs</h2>
+            <a href="<%= studioPath %>/blogs" class="view-all-link">View All</a>
+          </div>
+
+          <div class="recent-blogs-grid">
+            <% recentPosts.slice(0, 3).forEach(item => { %>
+              <article class="studio-post-card">
+                <div class="studio-card-media">
+                  <% if (item.cover_image_url) { %>
+                    <a href="<%= studioPath %>/posts/<%= item.id %>">
+                      <img src="<%= item.cover_image_url %>" alt="<%= item.title %>" />
+                    </a>
+                  <% } %>
+                  <% if (item.status === 'published') { %>
+                    <span class="status-badge status-published">Published</span>
+                  <% } %>
+                </div>
+
+                <div class="studio-card-body">
+                  <h3><a href="<%= studioPath %>/posts/<%= item.id %>"><%= item.title %></a></h3>
+                  <p><%= item.displayExcerpt %></p>
+                  <div class="card-bottom-meta">
+                    <span><%= item.reading_time %> mins read</span>
+                    <span><%= item.formattedDate %></span>
+                  </div>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        </div>
+      </section>
+    <% } %>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

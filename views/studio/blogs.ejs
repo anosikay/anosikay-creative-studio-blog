@@ -1,0 +1,237 @@
+<%- include('../partials/head') %>
+<body class="studio-body">
+  <%- include('../partials/studioNav') %>
+
+  <main class="container studio-main">
+<%- include('../partials/toast') %>
+
+    <% const hasActiveFilters = status !== 'all' || selectedCategory !== 'all'; %>
+
+    <% if (totalMatching === 0 && !hasActiveFilters) { %>
+      <section class="studio-empty-state studio-empty-centered">
+        <img
+          src="/images/empty-state.svg"
+          alt="Studio journal empty state"
+          class="studio-empty-illustration"
+        />
+        <h1 class="studio-empty-title">Your studio journal is ready for its first story.</h1>
+        <p class="studio-empty-copy">
+          Start a draft, pick a cover photo, or publish your first finding across design, code, tech, finance, beauty, news, fashion, or entertainment.
+        </p>
+        <a href="<%= studioPath %>/posts/new" class="btn-dark-pill">Create First Post</a>
+      </section>
+    <% } else { %>
+      <section class="studio-blogs-layout">
+        <aside class="studio-filters-card">
+          <form action="<%= studioPath %>/blogs" method="GET" id="studioFilterForm">
+            <div class="studio-filters-header">
+              <h2>Filters</h2>
+              <a href="<%= studioPath %>/blogs" class="studio-clear-pill">clear</a>
+            </div>
+
+            <div class="studio-filter-section">
+              <h3>status</h3>
+              <div class="studio-status-pills">
+                <button
+                  type="button"
+                  class="status-filter-btn <%= status === 'all' ? 'active-amber' : '' %>"
+                  data-status="all"
+                >All</button>
+                <button
+                  type="button"
+                  class="status-filter-btn <%= status === 'published' ? 'active-amber' : '' %>"
+                  data-status="published"
+                >Published</button>
+                <button
+                  type="button"
+                  class="status-filter-btn <%= status === 'draft' ? 'active-amber' : '' %>"
+                  data-status="draft"
+                >Draft</button>
+              </div>
+              <input type="hidden" name="status" id="studioStatusInput" value="<%= status %>" />
+            </div>
+
+            <div class="studio-filter-divider"></div>
+
+            <div class="studio-filter-section">
+              <h3>Categories</h3>
+              <ul class="category-checklist">
+                <% categories.forEach(cat => { %>
+                  <li>
+                    <label class="checkbox-label">
+                      <input
+                        type="checkbox"
+                        name="category"
+                        value="<%= cat.slug %>"
+                        <%= selectedCategory === cat.slug ? 'checked' : '' %>
+                      />
+                      <span><%= cat.name %></span>
+                    </label>
+                  </li>
+                <% }) %>
+              </ul>
+            </div>
+
+            <div class="studio-filter-divider"></div>
+
+            <input type="hidden" name="sort" id="studioSortInput" value="<%= sort %>" />
+            <button type="submit" class="btn-show-results">Show <%= totalMatching %> Results</button>
+          </form>
+        </aside>
+
+        <div class="studio-blogs-main">
+          <div class="studio-toolbar-top">
+            <div class="sort-bar studio-sort-bar">
+              <span>Sort By:</span>
+              <div class="sort-pills">
+                <a
+                  href="<%= studioPath %>/blogs?status=<%= encodeURIComponent(status) %>&category=<%= encodeURIComponent(selectedCategory) %>&sort=updated"
+                  class="sort-pill <%= sort === 'updated' ? 'active-amber' : '' %>"
+                >Recently Updated / Created</a>
+                <a
+                  href="<%= studioPath %>/blogs?status=<%= encodeURIComponent(status) %>&category=<%= encodeURIComponent(selectedCategory) %>&sort=title_asc"
+                  class="sort-pill <%= sort === 'title_asc' ? 'active-amber' : '' %>"
+                >Title (A–Z)</a>
+              </div>
+            </div>
+
+            <a href="<%= studioPath %>/posts/new" class="btn-dark-pill">Write Something New</a>
+          </div>
+
+          <% if (posts.length === 0) { %>
+            <div class="studio-filter-empty">
+              <img
+                src="/images/empty-state.svg"
+                alt="No matching posts"
+                class="studio-empty-illustration"
+              />
+              <h2 class="filter-empty-title">No Posts Match Filter</h2>
+              <p class="studio-empty-copy">
+                No stories fit your selected status or category filter right now. Reset your filters to see your full studio list.
+              </p>
+              <a href="<%= studioPath %>/blogs" class="btn-blue-pill">Reset Filters</a>
+            </div>
+          <% } else { %>
+            <div class="three-col-grid">
+              <% posts.forEach(item => { %>
+                <article class="studio-post-card">
+                  <div class="studio-card-media">
+                    <% if (item.cover_image_url) { %>
+                      <a href="<%= studioPath %>/posts/<%= item.id %>">
+                        <img src="<%= item.cover_image_url %>" alt="<%= item.title %>" />
+                      </a>
+                    <% } %>
+                    <% if (item.status === 'published') { %>
+                      <span class="status-badge status-published">Published</span>
+                    <% } %>
+                  </div>
+
+                  <div class="studio-card-body">
+                    <h3><a href="<%= studioPath %>/posts/<%= item.id %>"><%= item.title %></a></h3>
+                    <p><%= item.displayExcerpt %></p>
+                    <div class="card-bottom-meta">
+                      <span><%= item.reading_time %> mins read</span>
+                      <span><%= item.formattedDate %></span>
+                    </div>
+                  </div>
+                </article>
+              <% }) %>
+            </div>
+
+            <div class="pagination-wrap">
+              <div class="pagination-controls">
+                <% if (page > 1) { %>
+                  <a
+                    href="<%= studioPath %>/blogs?status=<%= encodeURIComponent(status) %>&category=<%= encodeURIComponent(selectedCategory) %>&sort=<%= encodeURIComponent(sort) %>&page=<%= page - 1 %>"
+                    class="page-arrow"
+                    aria-label="Previous page"
+                  >&lsaquo;</a>
+                <% } else { %>
+                  <span class="page-arrow disabled" aria-hidden="true">&lsaquo;</span>
+                <% } %>
+
+                <% for (let p = 1; p <= totalPages; p++) { %>
+                  <a
+                    href="<%= studioPath %>/blogs?status=<%= encodeURIComponent(status) %>&category=<%= encodeURIComponent(selectedCategory) %>&sort=<%= encodeURIComponent(sort) %>&page=<%= p %>"
+                    class="page-num <%= p === page ? 'active' : '' %>"
+                  ><%= p %></a>
+                <% } %>
+
+                <% if (page < totalPages) { %>
+                  <a
+                    href="<%= studioPath %>/blogs?status=<%= encodeURIComponent(status) %>&category=<%= encodeURIComponent(selectedCategory) %>&sort=<%= encodeURIComponent(sort) %>&page=<%= page + 1 %>"
+                    class="page-arrow"
+                    aria-label="Next page"
+                  >&rsaquo;</a>
+                <% } else { %>
+                  <span class="page-arrow disabled" aria-hidden="true">&rsaquo;</span>
+                <% } %>
+              </div>
+
+              <p class="pagination-summary">
+                Page <%= page %> of <%= totalPages %> (<%= totalMatching %> total)
+              </p>
+            </div>
+          <% } %>
+        </div>
+      </section>
+    <% } %>
+  </main>
+
+  <script>
+    (function () {
+      const statusInput = document.getElementById('studioStatusInput');
+      const statusButtons = document.querySelectorAll('.status-filter-btn');
+      const categoryBoxes = document.querySelectorAll('.category-checklist input[type="checkbox"]');
+      const submitBtn = document.querySelector('#studioFilterForm .btn-show-results');
+
+      function getSelectedCategory() {
+        const checked = Array.from(categoryBoxes).find((box) => box.checked);
+        return checked ? checked.value : 'all';
+      }
+
+      async function refreshPreviewCount() {
+        if (!submitBtn) return;
+        const currentStatus = statusInput ? statusInput.value : 'all';
+        const currentCategory = getSelectedCategory();
+
+        try {
+          const params = new URLSearchParams({
+            status: currentStatus,
+            category: currentCategory,
+          });
+          const res = await fetch(`<%= studioPath %>/api/count?${params.toString()}`);
+          const data = await res.json();
+          if (res.ok && typeof data.total === 'number') {
+            submitBtn.textContent = `Show ${data.total} Results`;
+          }
+        } catch (err) {
+          console.error('Failed to preview filter count:', err);
+        }
+      }
+
+      statusButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          statusButtons.forEach((b) => b.classList.remove('active-amber'));
+          btn.classList.add('active-amber');
+          if (statusInput) statusInput.value = btn.dataset.status;
+          refreshPreviewCount();
+        });
+      });
+
+      categoryBoxes.forEach((box) => {
+        box.addEventListener('change', () => {
+          if (box.checked) {
+            categoryBoxes.forEach((other) => {
+              if (other !== box) other.checked = false;
+            });
+          }
+          refreshPreviewCount();
+        });
+      });
+    })();
+  </script>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

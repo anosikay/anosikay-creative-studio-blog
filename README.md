@@ -1,4 +1,4 @@
-# Anosikay Creative Studio
+# Anosikay Creative Studio Blog
 
 A full-stack journal and studio publishing workspace built with **Node.js**, **Express**, **EJS**, and **PostgreSQL**, pairing a public reader experience with an editorial studio dashboard.
 
@@ -55,7 +55,7 @@ A full-stack journal and studio publishing workspace built with **Node.js**, **E
 
 1. Clone the repository and install dependencies
 
-git clone <your-repo-url>
+git clone https://github.com/anosikay/anosikay-creative-studio-blog
 cd <your-project-folder>
 npm install
 
@@ -76,4 +76,3 @@ psql -d anosikay_studio -f schema.sql
 
 npm start
 Open http://localhost:3000 for the reader feed and http://localhost:3000/studio for the studio workspace.
-# anosikay-creative-studio-blog

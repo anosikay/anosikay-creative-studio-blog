@@ -1,0 +1,14 @@
+<div id="deletePostModal" class="studio-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" hidden>
+  <div class="studio-modal-card">
+    <h2 id="deleteModalTitle">Delete this blog post?</h2>
+    <p>
+      This will permanently remove "<span id="deleteModalPostTitle"></span>" from your studio. This action cannot be undone.
+    </p>
+    <div class="studio-modal-actions">
+      <button type="button" id="cancelDeleteBtn" class="btn-modal-cancel">Cancel</button>
+      <form id="deletePostForm" method="POST" action="">
+        <button type="submit" class="btn-modal-confirm">Yes, Delete Blog</button>
+      </form>
+    </div>
+  </div>
+</div>

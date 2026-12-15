@@ -1,0 +1,110 @@
+<%- include('../partials/head') %>
+<body>
+  <header class="reader-top-brand">
+    <a href="/" aria-label="Anosikay Creative Studio Home">
+      <img src="/images/logo.png" alt="Anosikay Creative Studio" class="top-brand-logo" />
+    </a>
+  </header>
+
+  <main class="container reader-post-page">
+    <header class="reader-post-header">
+      <h1><%= post.title %></h1>
+      <p class="reader-post-meta">
+        <span><%= post.formattedDate %></span>
+        <span aria-hidden="true">|</span>
+        <span><%= post.category_name %></span>
+        <span aria-hidden="true">|</span>
+        <span><%= post.reading_time %> min read</span>
+      </p>
+    </header>
+
+    <div class="reader-post-three-col">
+      <!-- Left Rail: Internal Next Reads -->
+      <aside class="next-reads-column" aria-label="Next Reads">
+        <h2>Next Reads</h2>
+
+        <% if (!nextReads || nextReads.length === 0) { %>
+          <p class="muted-note">More studio stories coming soon.</p>
+        <% } else { %>
+          <div class="next-reads-stack">
+            <% nextReads.slice(0, 3).forEach(next => { %>
+              <article class="journal-card next-read-card">
+                <% if (next.cover_image_url) { %>
+                  <a href="/post/<%= next.id %>" class="journal-card-thumb">
+                    <img src="<%= next.cover_image_url %>" alt="<%= next.title %>" />
+                  </a>
+                <% } %>
+                <div class="journal-card-body">
+                  <h3><a href="/post/<%= next.id %>"><%= next.title %></a></h3>
+                  <p><%= next.displayExcerpt %></p>
+                  <div class="card-bottom-meta">
+                    <span><%= next.reading_time %> mins read</span>
+                    <span><%= next.formattedDate %></span>
+                  </div>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        <% } %>
+      </aside>
+
+      <!-- Center Column: Cover Image & Article Body -->
+      <article class="reader-article-column">
+        <% if (post.cover_image_url) { %>
+          <figure class="reader-article-hero">
+            <img src="<%= post.cover_image_url %>" alt="<%= post.title %>" />
+          </figure>
+        <% } %>
+
+        <div class="reader-article-body">
+          <%- post.content %>
+        </div>
+      </article>
+
+      <!-- Right Rail: Dev.to Related External Reads -->
+      <aside class="external-reads-column" aria-label="Related external reads">
+        <h2>Related external reads</h2>
+
+        <% if (!relatedExternal || relatedExternal.length === 0) { %>
+          <div class="empty-state-box compact-empty-box">
+            <p><%= externalError || "Related external reads aren't available for this topic right now." %></p>
+          </div>
+        <% } else { %>
+          <div class="external-reads-stack">
+            <% relatedExternal.forEach(ext => { %>
+              <article class="external-horizontal-card">
+                <% if (ext.coverImage) { %>
+                  <a
+                    href="<%= ext.url %>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="external-horizontal-thumb"
+                  >
+                    <img src="<%= ext.coverImage %>" alt="<%= ext.title %>" />
+                  </a>
+                <% } %>
+                <div class="external-horizontal-body">
+                  <h3>
+                    <a href="<%= ext.url %>" target="_blank" rel="noopener noreferrer"><%= ext.title %></a>
+                  </h3>
+                  <% if (ext.description) { %>
+                    <p><%= ext.description %></p>
+                  <% } %>
+                  <div class="external-horizontal-meta">
+                    <span><%= ext.readingTime %> mins read</span>
+                    <% if (ext.publishedDate) { %>
+                      <span><%= ext.publishedDate %></span>
+                    <% } %>
+                  </div>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        <% } %>
+      </aside>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

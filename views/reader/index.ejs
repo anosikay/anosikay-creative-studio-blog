@@ -1,0 +1,242 @@
+<%- include('../partials/head') %>
+<body>
+  <header class="reader-top-brand">
+    <a href="/" aria-label="Anosikay Creative Studio Home">
+      <img src="/images/logo.png" alt="Anosikay Creative Studio" class="top-brand-logo" />
+    </a>
+  </header>
+
+  <main class="container reader-main">
+    <% if (errorMessage) { %>
+      <div class="alert-banner alert-error" role="alert">
+        <span><%= errorMessage %></span>
+      </div>
+    <% } %>
+
+    <section class="reader-greeting">
+      <h1>Good Morning, Explore the writings of Anosikay</h1>
+      <p class="greeting-date">
+        <%= new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) %>.
+      </p>
+    </section>
+
+    <% if (totalPublished === 0) { %>
+      <div class="empty-state-box brand-new-empty">
+        <img
+          src="/images/empty-state.svg"
+          alt="No published stories yet"
+          class="empty-state-illustration"
+        />
+        <h3>Nothing in this spot just yet.</h3>
+        <p>we are currently not luched yet</p>
+      </div>
+    <% } else { %>
+      <% if (featuredPost) { %>
+        <section class="featured-hero-section">
+          <article class="featured-overlay-card">
+            <% if (featuredPost.cover_image_url) { %>
+              <img
+                src="<%= featuredPost.cover_image_url %>"
+                alt="<%= featuredPost.title %>"
+                class="featured-overlay-bg"
+              />
+            <% } %>
+
+            <div class="featured-overlay-panel">
+              <div>
+                <h2><a href="/post/<%= featuredPost.id %>"><%= featuredPost.title %></a></h2>
+                <p><%= featuredPost.displayExcerpt %></p>
+              </div>
+              <div class="card-bottom-meta">
+                <span><%= featuredPost.reading_time %> mins read</span>
+                <span><%= featuredPost.formattedDate %></span>
+              </div>
+            </div>
+          </article>
+        </section>
+      <% } %>
+
+      <section class="recently-posted-section">
+        <h2>Recently Posted</h2>
+
+        <% if (recentPosts.length === 0) { %>
+          <div class="empty-state-box">
+            <h3>Nothing in this spot just yet.</h3>
+            <p>
+              No published stories match your current filter right now. Try switching categories or clearing your filter to explore more from the journal.
+            </p>
+            <a href="/" class="btn btn-primary">Show All Stories</a>
+          </div>
+        <% } else { %>
+          <div class="four-col-grid">
+            <% recentPosts.slice(0, 4).forEach(item => { %>
+              <article class="journal-card">
+                <% if (item.cover_image_url) { %>
+                  <a href="/post/<%= item.id %>" class="journal-card-thumb">
+                    <img src="<%= item.cover_image_url %>" alt="<%= item.title %>" />
+                  </a>
+                <% } %>
+                <div class="journal-card-body">
+                  <h3><a href="/post/<%= item.id %>"><%= item.title %></a></h3>
+                  <p><%= item.displayExcerpt %></p>
+                  <div class="card-bottom-meta">
+                    <span><%= item.reading_time %> mins read</span>
+                    <span><%= item.formattedDate %></span>
+                  </div>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+
+      <section id="catalogSection" class="catalog-section" data-should-scroll="<%= hasFilterQuery ? 'true' : 'false' %>">
+        <aside class="filters-sidebar">
+          <form action="/#catalogSection" method="GET" id="readerFilterForm">
+            <div class="filters-header">
+              <h3>Filters</h3>
+              <a href="/#catalogSection" class="clear-link">clear</a>
+            </div>
+
+            <div class="filter-group">
+              <h4>Categories</h4>
+              <ul class="category-checklist">
+                <% categories.forEach(cat => { %>
+                  <li>
+                    <label class="checkbox-label">
+                      <input
+                        type="checkbox"
+                        name="category"
+                        value="<%= cat.slug %>"
+                        <%= selectedCategory === cat.slug ? 'checked' : '' %>
+                      />
+                      <span><%= cat.name %></span>
+                    </label>
+                  </li>
+                <% }) %>
+              </ul>
+            </div>
+
+            <input type="hidden" name="sort" id="sortHiddenInput" value="<%= sort %>" />
+            <button type="submit" class="btn-show-results">Show <%= filteredPosts.length %> Results</button>
+          </form>
+        </aside>
+
+        <div class="catalog-main">
+          <div class="sort-bar">
+            <span>Sort By:</span>
+            <div class="sort-pills">
+              <a
+                href="/?category=<%= encodeURIComponent(selectedCategory) %>&sort=newest#catalogSection"
+                class="sort-pill <%= sort === 'newest' ? 'active' : '' %>"
+              >Newest First</a>
+              <a
+                href="/?category=<%= encodeURIComponent(selectedCategory) %>&sort=oldest#catalogSection"
+                class="sort-pill <%= sort === 'oldest' ? 'active' : '' %>"
+              >Oldest First</a>
+              <a
+                href="/?category=<%= encodeURIComponent(selectedCategory) %>&sort=title_asc#catalogSection"
+                class="sort-pill <%= sort === 'title_asc' ? 'active' : '' %>"
+              >Title (A–Z)</a>
+            </div>
+          </div>
+
+          <% if (filteredPosts.length === 0) { %>
+            <div class="empty-state-box">
+              <img
+                src="/images/empty-state.svg"
+                alt="No matching stories"
+                class="empty-state-illustration"
+              />
+              <h3>Nothing in this spot just yet.</h3>
+              <p>
+                No published stories match your current filter right now. Try switching categories or clearing your filter to explore more from the journal.
+              </p>
+              <a href="/#catalogSection" class="btn btn-primary">Show All Stories</a>
+            </div>
+          <% } else { %>
+            <div class="three-col-grid">
+              <% filteredPosts.forEach(item => { %>
+                <article class="journal-card">
+                  <% if (item.cover_image_url) { %>
+                    <a href="/post/<%= item.id %>" class="journal-card-thumb">
+                      <img src="<%= item.cover_image_url %>" alt="<%= item.title %>" />
+                    </a>
+                  <% } %>
+                  <div class="journal-card-body">
+                    <h3><a href="/post/<%= item.id %>"><%= item.title %></a></h3>
+                    <p><%= item.displayExcerpt %></p>
+                    <div class="card-bottom-meta">
+                      <span><%= item.reading_time %> mins read</span>
+                      <span><%= item.formattedDate %></span>
+                    </div>
+                  </div>
+                </article>
+              <% }) %>
+            </div>
+
+            <div class="pagination-wrap">
+              <div class="pagination-controls">
+                <span class="page-arrow" aria-hidden="true">&lsaquo;</span>
+                <span class="page-num active">1</span>
+                <span class="page-arrow" aria-hidden="true">&rsaquo;</span>
+              </div>
+              <p class="pagination-summary">
+                Showing 1 to <%= filteredPosts.length %> of <%= filteredPosts.length %> posts
+              </p>
+            </div>
+          <% } %>
+        </div>
+      </section>
+    <% } %>
+  </main>
+
+  <script>
+    (function () {
+      const catalogSection = document.getElementById('catalogSection');
+      const categoryBoxes = document.querySelectorAll('#readerFilterForm .category-checklist input[type="checkbox"]');
+      const submitBtn = document.querySelector('#readerFilterForm .btn-show-results');
+
+      if (catalogSection && catalogSection.dataset.shouldScroll === 'true') {
+        requestAnimationFrame(() => {
+          catalogSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+
+      function getSelectedCategory() {
+        const checked = Array.from(categoryBoxes).find((box) => box.checked);
+        return checked ? checked.value : 'all';
+      }
+
+      async function refreshReaderCount() {
+        if (!submitBtn) return;
+        const currentCategory = getSelectedCategory();
+
+        try {
+          const params = new URLSearchParams({ category: currentCategory });
+          const res = await fetch(`/api/count?${params.toString()}`);
+          const data = await res.json();
+          if (res.ok && typeof data.total === 'number') {
+            submitBtn.textContent = `Show ${data.total} Results`;
+          }
+        } catch (err) {
+          console.error('Failed to preview reader filter count:', err);
+        }
+      }
+
+      categoryBoxes.forEach((box) => {
+        box.addEventListener('change', () => {
+          if (box.checked) {
+            categoryBoxes.forEach((other) => {
+              if (other !== box) other.checked = false;
+            });
+          }
+          refreshReaderCount();
+        });
+      });
+    })();
+  </script>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>
